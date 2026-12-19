@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Emberhollow</title>
+<meta name="description" content="Emberhollow is a free 2D open world sandbox RPG that runs in your browser. Dig, build, craft and fight seven bosses to bring back the dawn.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@500;700&family=Jersey+15&family=Pixelify+Sans:wght@600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="cv" aria-label="Game view"></canvas>
+
+<div id="hud" hidden>
+  <div id="hot"></div>
+  <div id="held"></div>
+  <div id="quest"></div>
+  <div id="stats">
+    <canvas id="hearts" width="220" height="64"></canvas><canvas id="stars" width="26" height="240"></canvas>
+
+    <div id="xp"><i></i><b></b></div>
+    <canvas id="mini" width="180" height="120"></canvas>
+    <div id="clock"></div>
+  </div>
+  <div id="boss" hidden><b></b><div><i></i></div></div>
+  <div id="prompt" hidden></div>
+</div>
+<div id="log" aria-live="polite"></div>
+<div id="banner"></div>
+<div id="hurt"></div>
+
+<div id="inv" hidden>
+  <section class="panel" id="bag"><h2>Backpack</h2><div class="grid" id="bagGrid"></div>
+    <div id="chestBox" hidden><h2>Chest</h2><div class="grid" id="chestGrid"></div></div></section>
+  <section class="panel" id="gear"><h2>Gear</h2><div class="grid five" id="gearGrid"></div><div id="sheet"></div></section>
+  <section class="panel" id="craft"><h2>Crafting</h2><label><input type="checkbox" id="canOnly" checked> Only what I can make now</label><div id="stations"></div><div id="recipes"></div></section>
+</div>
+<div id="cursor"></div>
+<div id="tip" hidden></div>
+
+<div id="map" hidden><canvas id="mapc"></canvas><p>World map. Gold marks are unread story tablets. Blue is the Royal Crypts. Pale yellow, high up, is the Storm Altar. Press M to close.</p></div>
+
+<div id="talk" hidden><div class="panel"><canvas id="face" width="80" height="80"></canvas><div><h2 id="who"></h2><p id="say"></p><div id="opts"></div></div></div></div>
+
+<div id="crawl" hidden><p></p><small>Click or press Space to continue</small></div>
+
+<div id="title">
+  <h1>Emberhollow</h1>
+  <p>The sun is going out. You are the last spark of it.</p>
+  <div id="menu">
+    <button id="bCont" hidden>Continue</button>
+    <button id="bNew">New world</button>
+    <button id="bDown" hidden>Download save</button>
+    <button id="bLoad">Load save file</button>
+    <button id="bHow">How to play</button>
+    <input type="file" id="fLoad" accept=".json,application/json" hidden>
+  </div>
+  <div id="how" class="panel" hidden>
+    <dl>
+      <dt>A D</dt><dd>Walk</dd><dt>Space</dt><dd>Jump; hold with wings to fly</dd>
+      <dt>Left mouse</dt><dd>Mine, attack, place</dd><dt>Right mouse or E</dt><dd>Talk, open, read</dd>
+      <dt>1 to 0, wheel</dt><dd>Pick a hotbar slot</dd><dt>Tab or I</dt><dd>Backpack and crafting</dd>
+      <dt>S</dt><dd>Drop through platforms</dd><dt>Left Ctrl</dt><dd>Smart cursor on or off</dd><dt>Q</dt><dd>Grappling hook</dd>
+      <dt>H</dt><dd>Drink a healing potion</dd><dt>J, M</dt><dd>Journal, map</dd><dt>+ and -</dt><dd>Zoom</dd><dt>Esc</dt><dd>Pause, sound, save</dd>
+    </dl>
+  </div>
+</div>
+
+<div id="pause" hidden><div class="panel">
+  <h2>Paused</h2>
+  <button id="pGo">Resume</button>
+  <button id="pSave">Save now</button>
+  <button id="pDown">Download save</button>
+  <label>Sound <input type="range" id="vSfx" min="0" max="1" step=".05" value=".6"></label>
+  <label>Music <input type="range" id="vMus" min="0" max="1" step=".05" value=".35"></label>
+  <button id="pQuit">Save and go to title</button>
+</div></div>
+
+<div id="journal" hidden><div class="panel"><h2>Journal</h2><div id="jtext"></div><button id="jClose">Close</button></div></div>
+
+<script src="art.js"></script>
+<script src="world.js"></script>
+<script src="story.js"></script>
+<script src="entities.js"></script>
+<script src="ui.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
