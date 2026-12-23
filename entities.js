@@ -52,7 +52,7 @@ function buildItems(){
   it('stormwings','Storm-Father\'s Wings','acc',IC.wings(R.storm),{max:1,fly:150,nofall:1,speed:.15,desc:'Fly twice as long. No damage from falling.'});
   it('cloak','Thunderhide Cloak','acc',IC.body(['#1c2440','#2a3f7a','#4a78c8','#ffe27a']),{max:1,def:5,phys:.14,mag:.14,desc:'+14% to all damage.'});
   it('halo','Halo of First Light','acc',IC.ring(['#b08a3c','#ffe27a','#fff3b0','#ffffff']),{max:1,hp:60,regen:1,desc:'+60 health, and heals you slowly.'});
-  it('oathkeeper','Oathkeeper','sword',IC.sword(['#b08a3c','#e8e2d0','#fff6d0','#ffffff'],'#3a78e0'),{max:1,dmg:105,sp:13,reach:112,kb:9,wave:2,desc:'The last sword of the first morning. Each swing throws three blades of dawn.'});
+  it('oathkeeper','Oathkeeper','sword',IC.sword(['#b08a3c','#e8e2d0','#fff6d0','#ffffff'],'#3a78e0'),{max:1,dmg:76,sp:13,reach:112,kb:9,wave:2,desc:'The last sword of the first morning. Each swing throws three blades of dawn.'});
   it('locket','Beating Locket','acc',IC.gem(['#57206e','#c850c4','#f29af0','#ffffff']),{max:1,hp:40,regen:1,desc:'+40 health, and heals you slowly.'});
   it('woodbow','Wooden Bow','bow',IC.bow(R.wood),{max:1,dmg:5,sp:28,v:8.5});it('hammer','Hammer','hammer',IC.hammer(R.wood),{max:1,sp:13,desc:'Knocks down background walls.'});
   it('sparkwand','Spark Wand','staff',IC.staff(R.wood,R.gold),{max:1,dmg:12,sp:22,mana:5,v:8,proj:'spark'});
@@ -69,7 +69,7 @@ function buildItems(){
   rc('chest',1,BENCH,{wood:10});rc('door',3,BENCH,{wood:6});rc('woodwall',4,BENCH,{wood:1});rc('stonewall',4,BENCH,{stone:1});rc('hammer',1,BENCH,{wood:8});rc('bed',1,BENCH,{wood:12,gel:6});rc('woodbow',1,BENCH,{wood:10});rc('arrow',15,BENCH,{wood:1,stone:1});
   rc('furnace',1,BENCH,{stone:20,wood:4,torch:2});rc('anvil',1,BENCH,{ironbar:5});rc('healpot',2,BENCH,{glowcap:2,gel:1});rc('manapot',2,BENCH,{glowcap:1,gel:2});rc('greatpot',2,BENCH,{healpot:2,glowcap:2,bone:2});
   rc('lantern',1,BENCH,{dust:5,gel:5,ironbar:3});rc('lure',1,ANVIL,{goldbar:5,ash:10,bone:5});rc('sigil',1,ANVIL,{shard1:1,shard2:1,emberbar:8});
-  for(const k of['copper','iron','gold'])rc(k+'bar',1,FURN,{[k+'ore']:3});rc('emberbar',1,FURN,{emberore:3});
+  for(const k of['copper','iron','gold'])rc(k+'bar',1,FURN,{[k+'ore']:2});rc('emberbar',1,FURN,{emberore:2});
   for(const k of['copper','iron','gold','ember']){const b=k+'bar';rc(k+'pick',1,ANVIL,{[b]:8,wood:4});rc(k+'axe',1,ANVIL,{[b]:6,wood:3});rc(k+'sword',1,ANVIL,{[b]:8});rc(k+'bow',1,ANVIL,{[b]:7});rc(k+'helm',1,ANVIL,{[b]:8});rc(k+'body',1,ANVIL,{[b]:12});rc(k+'legs',1,ANVIL,{[b]:10})}
   rc('thorn',1,BENCH,{dust:8,gel:8});
   for(const[k,n]of[['pick',8],['sword',8],['bow',7],['helm',8],['body',12],['legs',10]])rc('gloam'+k,1,ANVIL,{heartwood:n,goldbar:2});
@@ -150,7 +150,7 @@ function mineAt(x,y,it){
   if(!mining||mining.x!==x||mining.y!==y||mining.t!==t)mining={x,y,t,d:0};
   mining.d+=it.mine;mining.k=tick;sfx(d.s&&t!==DIRT&&t!==GRASS&&t!==SAND&&t!==SNOW?'tink':'dig');
   for(let i=0;i<4;i++)part(x*TS+8,y*TS+8,(Math.random()-.5)*3,-Math.random()*2,d.col,22);
-  if(mining.d>=d.hp){breakTile(x,y);mining=null}
+  if(mining.d>=d.hp){breakTile(x,y);mining=null;const xp={[COPPER]:2,[IRON]:4,[GOLDT]:7,[EMBER]:11,[CRYSTAL]:25}[t];if(xp)gainXp(xp)}
 }
 function breakTile(x,y){
   const t=get(x,y),d=TD[t];if(!t)return;
@@ -210,7 +210,7 @@ function useItem(){
     case'bomb':go(26,1);useOne();sfx('swing');shoot('bomb',cx,cy,P.ang,7,0,{g:.22,life:170});break;
     case'pick':case'axe':go(it.sp,1);mineAt(tx,ty,it);sfx('swing',.3);break;
     case'hammer':go(it.sp,1);if(inW(tx,ty)&&reach(tx,ty)&&WL[ty*WW+tx]&&WL[ty*WW+tx]!==8&&!solid(tx,ty)){const w=WL[ty*WW+tx];setWall(tx,ty,0);sfx('dig');const id=w===6?'woodwall':w===2?'stonewall':0;if(id)drop(id,1,tx*TS+8,ty*TS+8)}break;
-    case'sword':go(it.sp,1);sfx('swing');if(it.wave)for(let q=0;q<(it.wave>1?3:1);q++)shoot('blade',cx,cy,P.ang+(q?(q*2-3)*.17:0),it.wave>1?13:11,it.dmg*.6*S.phys,{pierce:it.wave>1?6:3,life:50});break;
+    case'sword':go(it.sp,1);sfx('swing');if(it.wave)for(let q=0;q<(it.wave>1?3:1);q++)shoot('blade',cx,cy,P.ang+(q?(q*2-3)*.17:0),it.wave>1?13:11,it.dmg*(it.wave>1?(q?.25:.5):.6)*S.phys,{pierce:it.wave>1?6:3,life:50});break;
     case'bow':if(!count('arrow')){if(tick%30===0)log('You have no arrows.');return}go(it.sp,2);take('arrow',1);sfx('bow');shoot(it.proj||'arrow',cx,cy,P.ang,it.v,(it.dmg+3)*S.phys,{g:it.proj?0:.09,life:200,pierce:it.pierce||0});break;
     case'flail':go(it.sp,2);sfx('swing');shoot('flail',cx,cy,P.ang,12,it.dmg*S.phys,{hit:new Set()});break;
     case'staff':if(P.mp<it.mana)return;go(it.sp,2);P.mp-=it.mana;P.manaT=50;sfx('magic');if(it.storm)for(let q=0;q<3;q++)shoot('zap',mx+(q-1)*24,my-250-q*50,Math.PI/2,it.v,it.dmg*S.mag,{life:36,pierce:3,ghost:1});else for(let q=0;q<(it.multi||1);q++)shoot(it.proj,cx+Math.cos(P.ang)*24,cy+Math.sin(P.ang)*24,P.ang+(it.multi?(q-1)*.32:0),it.v,it.dmg*S.mag,{life:110,home:it.proj==='moth'||it.proj==='psalm'?.35:0,burst:it.proj==='ember'});break;
@@ -238,10 +238,11 @@ function summon(it){
 }
 
 function shoot(k,x,y,a,v,dmg,o={}){projs.push(Object.assign({k,x,y,ox:x,oy:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,dmg,life:120,r:6,g:0,pierce:0,t:0},o))}
-const LOOKS={arrow:0,spark:['gold','#ffe27a',[.7,.6,.3]],moth:['violet','#e3d0ff',[.4,.3,.7]],ember:['fire','#ffb040',[.9,.5,.2]],blade:['cyan','#bff6ff',[.3,.7,.9]],dust:['violet','#cfa8ff',[.4,.25,.6]],fire:['fire','#ff8a24',[.9,.45,.15]],soul:['cyan','#a8f4ff',[.2,.6,.8]],orb:['red','#ff9aa0',[.8,.2,.2]],flail:0,zap:['cyan','#fff8c8',[.6,.75,1]],ball:['cyan','#bfe4ff',[.8,.95,1.2]],jolt:['cyan','#fff8c8',[.5,.65,.9]],psalm:['cyan','#bff6ff',[.25,.6,.75]],toll:['gold','#ffe9a8',[.6,.5,.25]],thorn:['violet','#f0a8ff',[.6,.25,.7]],wave:['cyan','#d0faff',[.3,.6,.8]]};
+const LOOKS={arrow:0,spark:['gold','#ffe27a',[.7,.6,.3]],moth:['violet','#e3d0ff',[.4,.3,.7]],ember:['fire','#ffb040',[.9,.5,.2]],blade:['cyan','#bff6ff',[.3,.7,.9]],dust:['violet','#cfa8ff',[.4,.25,.6]],fire:['fire','#ff8a24',[.9,.45,.15]],soul:['cyan','#a8f4ff',[.2,.6,.8]],orb:['red','#ff9aa0',[.8,.2,.2]],flail:0,zap:['cyan','#fff8c8',[.6,.75,1]],lance:['gold','#fff3b0',[.8,.7,.4]],ball:['cyan','#bfe4ff',[.8,.95,1.2]],jolt:['cyan','#fff8c8',[.5,.65,.9]],psalm:['cyan','#bff6ff',[.25,.6,.75]],toll:['gold','#ffe9a8',[.6,.5,.25]],thorn:['violet','#f0a8ff',[.6,.25,.7]],wave:['cyan','#d0faff',[.3,.6,.8]]};
 function updProj(){
   for(let i=projs.length-1;i>=0;i--){const p=projs[i];if(p.spent){projs[i]=projs[projs.length-1];projs.pop();continue}
     p.ox=p.x;p.oy=p.y;p.t++;p.vy+=p.g;
+    if(p.wait>0){if(--p.wait===0){const a=Math.atan2(P.y+20-p.y,P.x+10-p.x);p.vx=Math.cos(a)*11.5;p.vy=Math.sin(a)*11.5;sfx('bow')}else{addLight(p.x,p.y,.7,.6,.35);continue}}
     if(p.k==='flail'){const dx=P.x+10-p.x,dy=P.y+18-p.y,d=Math.hypot(dx,dy)||1;if(!p.back&&(p.t>15||solid(Math.floor(p.x/TS),Math.floor(p.y/TS)))){p.back=1;p.hit=new Set()}
       if(p.back){p.vx=dx/d*14;p.vy=dy/d*14}p.x+=p.vx;p.y+=p.vy;
       if((p.back&&d<26)||P.dead||p.t>200){projs[i]=projs[projs.length-1];projs.pop();continue}
@@ -340,11 +341,11 @@ function spawnBoss(k){
   const x=P.x+10,y=P.y,e={k,boss:1,id:nextId++,t:0,st:0,n:0,vx:0,vy:0,flash:0,face:1,phase:1,boxes:[]};
   if(k==='vesper')Object.assign(e,{w:60,h:80,x:x-500,y:y-420,hp:1250,def:4,dmg:20});
   if(k==='volt')Object.assign(e,{w:100,h:110,x:x-50,y:y-420,hp:7000,def:14,dmg:42});
-  if(k==='auric')Object.assign(e,{w:40,h:84,x:W.arena.x*TS+(x<W.arena.x*TS?220:-260),y:W.arena.y*TS-84,hp:15000,def:22,dmg:40,step:1,sw:0,pick:0});
-  if(k==='bell')Object.assign(e,{w:96,h:104,x:x-48,y:y-420,hp:3900,def:11,dmg:33,lan:[]});
-  if(k==='gloamheart')Object.assign(e,{w:76,h:76,x:x-38,y:y-300,hp:2100,def:6,dmg:26});
-  if(k==='wyrm'){Object.assign(e,{w:44,h:44,x:x-420,y:y+420,hp:4700,def:10,dmg:39,ang:-1,seg:[]});for(let i=0;i<20;i++)e.seg.push({x:e.x-i*6,y:e.y+i*36,a:0})}
-  if(k==='king')Object.assign(e,{w:80,h:110,x:x-40,y:y-520,hp:11500,def:18,dmg:42,hands:[-1,1].map(s=>({s,x:x+s*120,y:y-480,ox:0,oy:0,st:0,t:s>0?60:0}))});
+  if(k==='auric')Object.assign(e,{w:40,h:84,x:W.arena.x*TS+(x<W.arena.x*TS?220:-260),y:W.arena.y*TS-84,hp:18000,def:22,dmg:46,step:1,sw:0,pick:0});
+  if(k==='bell')Object.assign(e,{w:96,h:104,x:x-48,y:y-420,hp:3400,def:11,dmg:33,lan:[]});
+  if(k==='gloamheart')Object.assign(e,{w:76,h:76,x:x-38,y:y-300,hp:2300,def:6,dmg:26});
+  if(k==='wyrm'){Object.assign(e,{w:44,h:44,x:x-420,y:y+420,hp:4400,def:10,dmg:39,ang:-1,seg:[]});for(let i=0;i<20;i++)e.seg.push({x:e.x-i*6,y:e.y+i*36,a:0})}
+  if(k==='king')Object.assign(e,{w:80,h:110,x:x-40,y:y-520,hp:22000,def:18,dmg:42,hands:[-1,1].map(s=>({s,x:x+s*120,y:y-480,ox:0,oy:0,st:0,t:s>0?60:0}))});
   e.max=e.hp;e.ox=e.x;e.oy=e.y;ents=ents.filter(q=>q.calm);ents.push(e);boss=e;banner(BNAME[k]);log(BOSSLINES[k][0]);sfx('roar');shake=20;
 }
 const aimP=e=>Math.atan2(P.y+20-e.y-e.h/2,P.x+10-e.x-e.w/2);
@@ -388,18 +389,23 @@ const BOSSAI={
     const fast=ph-1,dx=px-cx,go=s=>{e.st=s;e.n=0;e.c=0};e.n++;if(e.sw>0)e.sw--;e.tell=0;e.guard=0;
     if(e.ground||e.st===0)if(e.st!==1&&e.st!==2)e.face=Math.sign(dx)||1;
     if(e.st===0){e.vx=clamp(e.vx+Math.sign(dx)*.3,-2.6-fast*.7,2.6+fast*.7);if(Math.abs(dx)<60)e.vx*=.8;if(e.ground&&py<e.y-70&&e.n%50===30)e.vy=-12;
-      if(e.n>46-fast*10&&e.ground){const o=Math.abs(dx)<170?[1,1,4,2]:[2,3,1,3];go(o[(e.pick=(e.pick+1+(Math.random()*3|0))%4)])}}
-    else if(e.st===1){const w=22-fast*4;if(e.n<w){e.tell=1;e.vx*=.7;e.face=Math.sign(dx)||1}else if(e.n===w){e.vx=e.face*(11+fast*1.6);e.sw=15;sfx('swing');if(py<e.y-40)e.vy=-9}
+      if(e.n>46-fast*10&&e.ground){const o=Math.abs(dx)<170?[1,6,4,2,7]:[2,3,8,7,6];go(o[(e.pick=(e.pick+1+(Math.random()*4|0))%5)])}}
+    else if(e.st===6){if(e.n<26){e.tell=1;e.vx*=.7}else{const sp=4.2+fast;e.vx=clamp(e.vx+Math.sign(dx)*.35,-sp,sp);if(!P.dead&&Math.hypot(dx,py-e.y-44)<96)hurt(50,cx);
+        if((e.n-26)%(ph===3?12:17)===0){const a=tick*.3;for(const s of[0,Math.PI])shoot('blade',cx,e.y+40,a+s,6.5,40,{foe:1,life:80,ghost:1,r:11});sfx('swing')}if(e.n>96+fast*16)go(5)}}
+    else if(e.st===7){if(e.n<20){e.tell=1;e.vx*=.6}else if(e.n===20){burst(cx,e.y+42,'#fff3b0',26,5,1);e.x=e.ox=clamp(px-(Math.sign(P.vx)||P.face)*96-20,(A.x-40)*TS,(A.x+40)*TS-40);e.y=e.oy=Math.min(A.y*TS-84,Math.max(P.y-42,A.y*TS-300));e.vx=e.vy=0;e.face=Math.sign(px-e.x-20)||1;burst(e.x+20,e.y+42,'#fff3b0',26,5,1);sfx('magic')}
+      else if(e.n<38-fast*3){e.tell=1;e.vy=Math.min(e.vy,1);e.face=Math.sign(dx)||1}else if(e.n===38-fast*3){e.vx=e.face*13;e.sw=15;e.cut=1;sfx('swing')}else{e.vx*=.9;if(e.n<50)e.cut=1;if(e.n>60){e.n=0;if(++e.c>=1+fast)go(5)}}}
+    else if(e.st===8){e.vx*=.7;e.tell=1;const c=6+fast*2;if(e.n%5===0&&e.c<c){const q=(e.c-(c-1)/2)/c;shoot('lance',cx+q*330,e.y-70-Math.cos(q*3)*60,Math.PI/2,.01,42,{foe:1,ghost:1,life:170,wait:46+e.c*5,r:10});e.c++;sfx('charge',.5)}if(e.n>78+fast*8)go(5)}
+    else if(e.st===1){const w=22-fast*4;if(e.n<w){e.tell=1;e.vx*=.7;e.face=Math.sign(dx)||1}else if(e.n===w){e.vx=e.face*(11.5+fast*1.7);e.sw=15;sfx('swing');if(py<e.y-40)e.vy=-9}
       else e.vx*=.94;if(e.n>=w&&e.n<w+14)e.cut=1;if(e.n>w+20){e.n=0;if(++e.c>=2+fast)go(5)}}
     else if(e.st===2){if(e.n<16){e.tell=1;e.vx*=.7}else if(e.n===16){e.vy=-14.5;e.vx=clamp(dx/52,-10,10);e.face=Math.sign(dx)||1;e.sw=60;sfx('jump')}
-      else if(e.n>22&&e.ground){e.sw=0;shake=Math.max(shake,14);sfx('slam');burst(cx,e.y+82,'#ffe27a',26,6,1);for(const s of[-1,1])for(let i=0;i<=fast;i++)shoot('wave',cx+s*24,e.y+74,s>0?0:Math.PI,5+i*2,36,{foe:1,life:64,r:9});go(5)}}
-    else if(e.st===3){e.vx*=.7;const g=18-fast*3;e.tell=e.n%g>g-8;if(e.n%g===0){const a=Math.atan2(py-e.y-34,dx);shoot('blade',cx,e.y+34,a,9+fast,36,{foe:1,life:100,ghost:1,r:12});if(ph===3)for(const s of[-.3,.3])shoot('blade',cx,e.y+34,a+s,9,34,{foe:1,life:100,ghost:1,r:12});e.sw=12;sfx('swing');if(++e.c>=3+fast)go(5)}}
+      else if(e.n>22&&e.ground){e.sw=0;shake=Math.max(shake,14);sfx('slam');burst(cx,e.y+82,'#ffe27a',26,6,1);for(const s of[-1,1])for(let i=0;i<=fast;i++)shoot('wave',cx+s*24,e.y+74,s>0?0:Math.PI,5+i*2,44,{foe:1,life:64,r:9});go(5)}}
+    else if(e.st===3){e.vx*=.7;const g=18-fast*3;e.tell=e.n%g>g-8;if(e.n%g===0){const a=Math.atan2(py-e.y-34,dx);shoot('blade',cx,e.y+34,a,9+fast,42,{foe:1,life:100,ghost:1,r:12});if(ph===3)for(const s of[-.3,.3])shoot('blade',cx,e.y+34,a+s,9,40,{foe:1,life:100,ghost:1,r:12});e.sw=12;sfx('swing');if(++e.c>=3+fast)go(5)}}
     else if(e.st===4){e.guard=1;e.vx*=.6;if(e.lastHp>e.hp&&e.n>6){go(1);e.n=12;sfx('tink')}else if(e.n>70)go(0)}
     else{e.vx*=.8;if(e.n>44-fast*10)go(0)}
-    e.lastHp=e.hp;if(ph>1&&(e.rain=(e.rain||0)+1)%(ph===3?210:290)===0){const o=Math.random()*50;for(let i=-2;i<=2;i++)beams.push({x:px+i*118+o,t:0,d:40});sfx('charge')}
+    e.lastHp=e.hp;if(ph>1&&(e.rain=(e.rain||0)+1)%(ph===3?210:290)===0){const o=Math.random()*50;for(let i=-2;i<=2;i++)beams.push({x:px+i*118+o,t:0,d:46});sfx('charge')}
     e.vy=Math.min(e.vy+.5,15);move(e);if(e.vis)e.vis=e.vis<1?0:e.vis*.7;e.x=clamp(e.x,(A.x-40)*TS,(A.x+40)*TS-40);if(e.y>A.y*TS+200){e.y=A.y*TS-300;e.vy=0}
     e.boxes=[{x:e.x+2,y:e.y+4,w:36,h:78,weak:e.guard?.12:1}];
-    if(e.cut||(e.st===2&&e.n>16)){const bx=e.face>0?e.x+20:e.x-76;if(!P.dead&&over(P,bx,e.y-14,96,96))hurt(52,cx);e.cut=0}
+    if(e.cut||(e.st===2&&e.n>16)){const bx=e.face>0?e.x+20:e.x-76;if(!P.dead&&over(P,bx,e.y-14,96,96))hurt(62,cx);e.cut=0}
     contact(e);
   },
   bell(e){
@@ -450,7 +456,7 @@ const BOSSAI={
     const px=P.x+10,py=P.y+20,half=e.hp<e.max*.5;if(half&&e.phase===1){e.phase=2;sfx('roar');shake=18;banner('The forge roars')}
     e.n++;const cx=e.x+22,cy=e.y+22,inS=solid(cx/TS|0,cy/TS|0)||cy/TS>396;
     if(P.dead||P.y/TS<250){e.vy+=.2;e.left=(e.left||0)+1;if(e.left>160){e.gone=1;log('Cindermaw sinks back into the fire.')}}
-    else{const v=half?10:8;if(inS){steer(e,px,py-(e.n%300<150?60:0),.26,v);if(tick%5===0)sfx('rumble',.35)}else{e.vy+=.12;steer(e,px,e.y+22,.07,v+2);
+    else{const v=half?10:8;if(inS){steer(e,px,py-(e.n%300<150?60:0),.26,v);if(tick%5===0)sfx('rumble',.35)}else{if(cy-py>110)steer(e,px,py-30,.3,v+1);else{e.vy+=.12;steer(e,px,e.y+22,.07,v+2)}
         if(e.n%(half?34:55)===0&&Math.hypot(px-cx,py-cy)>90){const a=aimP(e);for(let i=-1;i<=1;i++)if(i===0||half)shoot('fire',cx,cy,a+i*.25,6,28,{foe:1,ghost:1,life:130});sfx('magic')}}}
     if(inS!==e.inS){e.inS=inS;burst(cx,cy,'#57474b',18,5);burst(cx,cy,'#ff7f24',10,4,1);if(Math.hypot(px-cx,py-cy)<600)shake=Math.max(shake,7)}
     e.x+=e.vx;e.y=Math.min(e.y+e.vy,(WH-4)*TS);e.ang=Math.atan2(e.vy,e.vx);
@@ -494,8 +500,9 @@ function owedLoot(){
   if(got.length)log('Your boss rewards were returned: '+got.join(', ')+'.');
 }
 
+const BOSSPOW={gloamheart:1.04,bell:.87,wyrm:.97,volt:1.08,auric:1.6,king:1.12};
 function hurt(d,fromX){
-  if(P.inv>0||P.dead)return false;d=Math.max(1,Math.round(d*(.9+Math.random()*.2)-S.def/2));P.hp-=d;P.inv=42;P.regenT=300;shake=Math.max(shake,5);sfx('ouch');text(P.x+10,P.y-6,d,'#ff5a50',1);hurtFlash=1;
+  if(P.inv>0||P.dead)return false;if(boss)d*=BOSSPOW[boss.k]||1;d=Math.max(1,Math.round(d*(.9+Math.random()*.2)-S.def/2));P.hp-=d;P.inv=42;P.regenT=300;shake=Math.max(shake,5);sfx('ouch');text(P.x+10,P.y-6,d,'#ff5a50',1);hurtFlash=1;
   if(S.bell)P.shock=1;
   if(fromX!==null&&!S.nokb){P.vx=(P.x+10<fromX?-1:1)*4;P.vy=Math.min(P.vy,-3.2)}burst(P.x+10,P.y+20,'#c4243a',8);ui.stats=1;if(P.hp<=0)die();return true;
 }

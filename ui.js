@@ -101,7 +101,7 @@ function talk(who,face,pages,opts=[]){
 }
 function closeTalk(){if(ui.skip)ui.skip();$('talk').hidden=true;modal=null;cv0.focus&&cv0.focus()}
 function talkTo(n){
-  if(n.k==='maren'){const q=F.quest,done=q===9;let p=MAREN[q];F.met=1;checkQuest();if(q===0)drawQuest();if(done&&F.ending==='dawn')p=MAREN[9];else if(done)p=['You carry it well. The nights are long, and somehow I sleep.'];talk('Maren, the last Keeper',SPR.maren.full[0],p,[['Where are the tablets?',()=>talk('Maren, the last Keeper',SPR.maren.full[0],[`You have read ${F.lore.length} of 7. They glow in the old royal ruins, under the hills. I have marked them on your map in gold. Press M.`])]])}
+  if(n.k==='maren'){const q=F.quest,done=q===9;let p=MAREN[q];F.met=1;checkQuest();if(q===0)drawQuest();if(!F.mirror){F.mirror=1;if(!count('mirror')){if(give('mirror',1))drop('mirror',1,P.x+10,P.y);log('Maren gives you a Recall Mirror. Look into it to come home.')}}if(done&&F.ending==='dawn')p=MAREN[9];else if(done)p=['You carry it well. The nights are long, and somehow I sleep.'];talk('Maren, the last Keeper',SPR.maren.full[0],p,[['Where are the tablets?',()=>talk('Maren, the last Keeper',SPR.maren.full[0],[`You have read ${F.lore.length} of 7. They glow in the old royal ruins, under the hills. I have marked them on your map in gold. Press M.`])]])}
   else if(n.k==='wren'){const c=Math.ceil((S.hp-P.hp)*.6);talk('Wren the Healer',SPR.wren.full[0],[c>0?'Hold still. You are more hole than person today.':'Not a scratch on you. Suspicious, but well done.'],c>0?[[`Heal me, ${money(c)}`,()=>{if(P.coins>=c){P.coins-=c;P.hp=S.hp;P.potCd=0;ui.stats=1;sfx('drink');closeTalk()}},null,P.coins<c]]:[])}
   else shop(0);
 }
@@ -115,7 +115,7 @@ function touchShrine(){
 function finish(e){closeTalk();crawl(ENDINGS[e],()=>{F.ending=e;P.hp=S.hp;if(e==='dawn')time=.99;checkQuest();calc();drawQuest();banner(e==='dawn'?'Dawn returns to Vael':'You are the light now');log(e==='dawn'?'The nights on the surface are safe from now on.':'Your flame grows: more health, more damage, longer nights to fight in.');saveGame()})}
 let crawlNext=null;
 function crawl(lines,done){modal='crawl';let i=0;const c=$('crawl'),p=c.firstElementChild;c.hidden=false;const show=()=>{p.style.animation='none';void p.offsetWidth;p.style.animation='';p.textContent=lines[i]};show();crawlNext=()=>{sfx('talk');if(++i<lines.length)show();else{c.hidden=true;modal=null;crawlNext=null;done()}}}
-$('crawl').onclick=()=>crawlNext&&crawlNext();
+$('crawl').onclick=()=>{if(!AP.on&&crawlNext)crawlNext()};
 function journal(){modal='journal';$('journal').hidden=false;const b=$('jtext');b.textContent='';const add=(h,t)=>b.append(el('h3','',h),el('p','',t));add('Now: '+QUESTS[F.quest].t,QUESTS[F.quest].d);F.lore.slice().sort().forEach(n=>add(LORE[n][0],LORE[n][1]));if(F.lore.length<7)b.append(el('p','',`\n${7-F.lore.length} story tablets are still out there, in the ruins.`))}
 $('jClose').onclick=()=>{$('journal').hidden=true;modal=null};
 
@@ -150,7 +150,8 @@ function importSave(t){try{checkSave(t)}catch(e){log('That is not an Emberhollow
 const hasSave=()=>{try{return!!localStorage.getItem(SAVE)}catch(e){return false}};
 function loadGame(){
   const d=JSON.parse(localStorage.getItem(SAVE));newPlayer();Object.assign(P,d.P);F=d.F;inv=d.inv;equip=d.equip;sel=d.sel;time=d.time;day=d.day;W=d.W;W.surf=Int16Array.from(W.surf);
-  unpack(d.T,T);unpack(d.WL,WL);unpack(d.LQ,LQ);unpack(d.LT,LT);unpack(d.SEEN,SEEN);P.ox=P.x;P.oy=P.y;P.fallY=P.y;P.inv=60;calc();if(!inv.some(s=>s&&I[s.id].t==='axe'))give('wornaxe',1);if(F.wyrm&&!F.hard)startHard();
+  unpack(d.T,T);unpack(d.WL,WL);unpack(d.LQ,LQ);unpack(d.LT,LT);unpack(d.SEEN,SEEN);P.ox=P.x;P.oy=P.y;P.fallY=P.y;P.inv=60;calc();if(!inv.some(s=>s&&I[s.id].t==='axe'))give('wornaxe',1);for(const[dx,h]of[[-9,7],[-5,4],[5,6],[9,7]])for(let k=1;k<=h;k++){const i=(W.shrineY-k)*WW+MIDX+dx;if(T[i]===BRICK){T[i]=AIR;WL[i]=5}}
+  if(F.wyrm&&!F.hard)startHard();
   if(!W.dungeon){genDungeon(rngOf((W.seed|0)+77));const x=(P.x+10)/TS|0,y=(P.y+20)/TS|0;if(P.spawn&&get(...P.spawn)!==BED)P.spawn=null;if(hits(P.x,P.y,P.w,P.h,1)||WL[y*WW+x]===8)placePlayer();setTimeout(()=>log('A new place has appeared in your world: the Royal Crypts. See the blue mark on your map (M).'),600)}
   if(F.hard&&!W.sky)genSky();if(F.volt&&!W.arena)genArena();owedLoot();
 }

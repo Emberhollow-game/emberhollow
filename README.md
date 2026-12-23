@@ -16,6 +16,7 @@ Emberhollow is a 2D open world sandbox RPG that runs in your browser. Dig, build
 - Swords, bows, magic, armor, accessories and item modifiers
 - Day and night, the Red Moon, falling stars, housing and traders
 - Save files you can download and load again
+- A built-in autopilot: press **Watch a playthrough** to see the whole game beaten
 
 ## How to play
 

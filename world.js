@@ -152,7 +152,7 @@ function genWorld(seed){
 
   const sy=surf[MIDX];
   for(let x=MIDX-11;x<=MIDX+11;x++){set(x,sy,BRICK);set(x,sy+1,BRICK);for(let y=sy-14;y<sy;y++)set(x,y,0)}
-  for(const[dx,h]of[[-9,7],[-5,4],[5,6],[9,7]])for(let k=1;k<=h;k++)set(MIDX+dx,sy-k,BRICK);
+  for(const[dx,h]of[[-9,7],[-5,4],[5,6],[9,7]])for(let k=1;k<=h;k++)WL[(sy-k)*WW+MIDX+dx]=5;
   for(let x=5;x<=10;x++)set(MIDX+x,sy-8,BRICK);for(const x of[-10,-9,-8])set(MIDX+x,sy-8,BRICK);
   set(MIDX,sy-1,SHRINE);set(MIDX-7,sy-1,TORCH);set(MIDX+7,sy-1,TORCH);
   W.shrineY=sy;W.spawn=[MIDX-3,sy-1];genDungeon(r);

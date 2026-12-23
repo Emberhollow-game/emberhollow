@@ -86,7 +86,13 @@ button:disabled{opacity:.45;cursor:default}
 #menu{display:grid;gap:10px;width:230px}
 #how{margin-top:14px;text-align:left}
 dl{display:grid;grid-template-columns:auto 1fr;gap:3px 16px;margin:0}dt{color:var(--gold)}dd{margin:0}
-#pause,#journal{position:fixed;inset:0;display:grid;place-items:center;background:#0a0c1c99;z-index:14;padding:12px}
+#autobar{position:fixed;left:50%;bottom:12px;translate:-50%;z-index:18;width:min(620px,calc(100vw - 20px));display:grid;gap:8px;text-align:center}
+#apText b{display:block;font:400 24px/1.1 "Jersey 15",sans-serif;color:var(--gold)}
+#autobar>div:last-child{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+#autobar button{font-size:15px;padding:6px 12px;min-height:36px}#autobar .on{background:#8a7a25;border-color:var(--gold)}
+#apList{max-height:46vh;overflow-y:auto}#apList p{margin:3px 0}#apList .no{color:#ff9d94}
+#apEnd .panel{display:grid;gap:10px;width:min(520px,100%)}
+#apEnd,#pause,#journal{position:fixed;inset:0;display:grid;place-items:center;background:#0a0c1c99;z-index:14;padding:12px}
 #pause .panel{display:grid;gap:10px;width:280px}
 #pause label{display:flex;justify-content:space-between;align-items:center;gap:10px}
 input[type=range]{accent-color:var(--gold);width:150px}
